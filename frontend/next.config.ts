@@ -5,7 +5,10 @@ const nextConfig: NextConfig = {
     'platform.opspilot.test',
     '*.opspilot.test',
     '*.sslip.io',
-    '100.58.183.34.sslip.io',
+    '3.238.163.144.sslip.io',
+    'platform.3.238.163.144.sslip.io',
+    'acme.3.238.163.144.sslip.io',
+    '*.3.238.163.144.sslip.io',
   ],
 };
 

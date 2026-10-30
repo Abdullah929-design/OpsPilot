@@ -38,7 +38,13 @@ export default function LoginForm() {
     });
 
     return (
-        <form onSubmit={formik.handleSubmit}>
+        <form
+            method="post"
+            onSubmit={(e) => {
+                e.preventDefault();
+                formik.handleSubmit(e);
+            }}
+        >
             <Stack spacing={2}>
                 {/* Demo Credentials Card */}
                 <Box

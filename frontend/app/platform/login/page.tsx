@@ -78,7 +78,13 @@ export default function PlatformLoginPage() {
                         </Typography>
                     </Box>
 
-                    <form onSubmit={formik.handleSubmit}>
+                    <form
+                        method="post"
+                        onSubmit={(e) => {
+                            e.preventDefault();
+                            formik.handleSubmit(e);
+                        }}
+                    >
                         <Stack spacing={2}>
                             {login.isError && (
                                 <Alert severity="error">
