@@ -53,21 +53,21 @@ services:
     networks:
       - opspilot
 
-  horizon:
-    build:
-      context: ./backend
-      dockerfile: ../docker/php/Dockerfile
-    container_name: opspilot_horizon
-    restart: unless-stopped
-    command: php artisan horizon
-    volumes:
-      - ./backend:/var/www/html
-    working_dir: /var/www/html
-    depends_on:
-      - backend
-      - redis
-    networks:
-      - opspilot
+#  horizon:
+#    build:
+#      context: ./backend
+#      dockerfile: ../docker/php/Dockerfile
+#    container_name: opspilot_horizon
+#    restart: unless-stopped
+#    command: php artisan horizon
+#    volumes:
+#      - ./backend:/var/www/html
+#    working_dir: /var/www/html
+#    depends_on:
+#      - backend
+#      - redis
+#    networks:
+#      - opspilot
 
   frontend:
     build:
@@ -75,13 +75,15 @@ services:
       dockerfile: ../docker/node/Dockerfile
     container_name: opspilot_frontend
     restart: unless-stopped
+    environment:
+      NODE_OPTIONS: "--max-old-space-size=2048"
     volumes:
       - ./frontend:/app
       - /app/node_modules
     working_dir: /app
     ports:
       - "3000:3000"
-    command: npm run dev
+    command: sh -c "npm run build && npm run start"
     networks:
       - opspilot
 
