@@ -20,6 +20,9 @@ export default function proxy(request: NextRequest) {
     // 2. Parse subdomain from host (e.g. acme.opspilot.test:3000 -> acme)
     const hostname = host.split(':')[0];
     const parts = hostname.split('.');
+    const isSingleDomainHost =
+        (hostname.endsWith('.vercel.app') && parts.length === 3) ||
+        process.env.NEXT_PUBLIC_USE_PROXY === 'true';
 
     let subdomain = '';
     if (hostname.endsWith('.sslip.io')) {
@@ -27,11 +30,23 @@ export default function proxy(request: NextRequest) {
         if (parts.length > 6) {
             subdomain = parts[0].toLowerCase();
         }
+    } else if (hostname.endsWith('.vercel.app')) {
+        if (parts.length > 3) {
+            subdomain = parts[0].toLowerCase();
+        }
     } else if (parts.length > 2) {
         subdomain = parts[0].toLowerCase();
     }
 
-    // 3. Redirect naked root domain to subdomains when accessing auth routes
+    // 3. Single-domain hosting (e.g. *.vercel.app without wildcard subdomains)
+    if (isSingleDomainHost && !subdomain) {
+        if (pathname === '/' || pathname.startsWith('/platform') || pathname.startsWith('/tenant')) {
+            return NextResponse.next();
+        }
+        return NextResponse.rewrite(new URL(`/tenant${pathname}`, request.url));
+    }
+
+    // 4. Redirect naked root domain to subdomains when accessing auth routes
     if (!subdomain) {
         const protocol = request.nextUrl.protocol || 'http:';
         if (pathname.startsWith('/platform')) {

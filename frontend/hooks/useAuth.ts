@@ -8,7 +8,10 @@ import { useRouter } from "next/navigation";
 // Dedicated Axios instance for fetching the CSRF cookie dynamically.
 const getCsrfBaseUrl = () => {
   if (typeof window === "undefined") {
-    return "http://opspilot.test";
+    return process.env.NEXT_PUBLIC_API_URL?.replace(/\/api\/?$/, "") || "http://opspilot.test";
+  }
+  if (process.env.NEXT_PUBLIC_USE_PROXY === "true" || window.location.hostname.endsWith(".vercel.app")) {
+    return "";
   }
   return `${window.location.protocol}//${window.location.hostname}`;
 };

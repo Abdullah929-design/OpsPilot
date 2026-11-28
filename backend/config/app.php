@@ -28,6 +28,8 @@ return [
 
     'env' => env('APP_ENV', 'production'),
 
+    'single_domain_routing' => env('SINGLE_DOMAIN_ROUTING', false),
+
     /*
     |--------------------------------------------------------------------------
     | Application Debug Mode

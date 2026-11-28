@@ -30,7 +30,7 @@ $baseDomain = parse_url(config('app.url'), PHP_URL_HOST) ?: 'opspilot.test';
 // -------------------------------------------------------------
 // 1. Tenant Subdomain Routes (e.g. acme.opspilot.test/api/v1)
 // -------------------------------------------------------------
-Route::domain("{subdomain}.{$baseDomain}")->middleware(['resolve.tenant'])->group(function () {
+$registerTenantApiRoutes = function () {
     Route::prefix('v1')->group(function () {
         // Guest Auth Routes
         Route::post('/login', [AuthController::class, 'login']);
@@ -109,12 +109,12 @@ Route::domain("{subdomain}.{$baseDomain}")->middleware(['resolve.tenant'])->grou
 
         });
     });
-});
+};
 
 // -------------------------------------------------------------
 // 2. Platform Routes (e.g. platform.opspilot.test/api/platform)
 // -------------------------------------------------------------
-Route::domain("platform.{$baseDomain}")->group(function () {
+$registerPlatformApiRoutes = function () {
     Route::prefix('platform')->group(function () {
         Route::post('/login', [\App\Http\Controllers\PlatformAuthController::class, 'login']);
         
@@ -165,4 +165,12 @@ Route::domain("platform.{$baseDomain}")->group(function () {
             });
         });
     });
-});
+};
+
+if (config('app.single_domain_routing')) {
+    Route::middleware(['resolve.tenant'])->group($registerTenantApiRoutes);
+    $registerPlatformApiRoutes();
+} else {
+    Route::domain("{subdomain}.{$baseDomain}")->middleware(['resolve.tenant'])->group($registerTenantApiRoutes);
+    Route::domain("platform.{$baseDomain}")->group($registerPlatformApiRoutes);
+}

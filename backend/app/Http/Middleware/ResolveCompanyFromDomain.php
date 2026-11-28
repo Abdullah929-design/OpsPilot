@@ -11,7 +11,9 @@ class ResolveCompanyFromDomain
 {
     public function handle(Request $request, Closure $next): Response
     {
-        $subdomain = $request->route('subdomain');
+        $subdomain = $request->route('subdomain')
+            ?: $request->header('X-Tenant-Subdomain')
+            ?: $request->query('tenant');
 
         $company = Company::where('subdomain', $subdomain)->first();
         if (!$company) {

@@ -10,7 +10,7 @@ use App\Http\Controllers\Api\EmployeeController;
 $baseDomain = parse_url(config('app.url'), PHP_URL_HOST) ?: 'opspilot.test';
 
 // Wrap tenant routes in subdomain resolution and resolve.tenant middleware
-Route::domain("{subdomain}.{$baseDomain}")->middleware(['web', 'resolve.tenant'])->group(function () {
+$registerTenantWebRoutes = function () {
     Route::prefix('api/v1')->group(function () {
         // Guest Auth Routes
         Route::post('/login', [AuthController::class, 'login']);
@@ -43,4 +43,10 @@ Route::domain("{subdomain}.{$baseDomain}")->middleware(['web', 'resolve.tenant']
 
         });
     });
-});
+};
+
+if (config('app.single_domain_routing')) {
+    Route::middleware(['web', 'resolve.tenant'])->group($registerTenantWebRoutes);
+} else {
+    Route::domain("{subdomain}.{$baseDomain}")->middleware(['web', 'resolve.tenant'])->group($registerTenantWebRoutes);
+}
