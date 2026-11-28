@@ -48,15 +48,22 @@ function PlatformLayoutContent({ children }: { children: ReactNode }) {
         setAnchorEl(null);
     };
 
+    const isSingleDomain =
+        typeof window !== "undefined" &&
+        (process.env.NEXT_PUBLIC_USE_PROXY === "true" ||
+            window.location.hostname.endsWith(".vercel.app"));
+    const prefix = isSingleDomain ? "/platform" : "";
+
     const drawerContent = (
         <List sx={{ mt: 2 }}>
             {navItems.map((item) => {
-                const isActive = pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href));
+                const targetHref = `${prefix}${item.href}`;
+                const isActive = pathname === targetHref || (item.href !== "/dashboard" && pathname.startsWith(targetHref));
                 return (
                     <ListItemButton
                         key={item.label}
                         component={NextLink}
-                        href={item.href}
+                        href={targetHref}
                         selected={isActive}
                         sx={{
                             mx: 1.5,

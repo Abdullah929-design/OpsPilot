@@ -11,7 +11,11 @@ export default function PlatformRouteGuard({ children }: { children: ReactNode }
 
     useEffect(() => {
         if (!isLoading && !isAuthenticated) {
-            router.push("/login");
+            const isSingleDomain =
+                typeof window !== "undefined" &&
+                (process.env.NEXT_PUBLIC_USE_PROXY === "true" ||
+                    window.location.hostname.endsWith(".vercel.app"));
+            router.push(isSingleDomain ? "/platform/login" : "/login");
         }
     }, [isLoading, isAuthenticated, router]);
 
