@@ -45,8 +45,9 @@ apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401 && typeof window !== "undefined") {
-      if (window.location.pathname !== "/login") {
-        window.location.href = "/login";
+      const path = window.location.pathname;
+      if (path !== "/login" && path !== "/platform/login") {
+        window.location.href = path.startsWith("/platform") ? "/platform/login" : "/login";
       }
     }
     return Promise.reject(error);
