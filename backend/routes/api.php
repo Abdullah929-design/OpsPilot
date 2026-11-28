@@ -168,8 +168,13 @@ $registerPlatformApiRoutes = function () {
 };
 
 if (config('app.single_domain_routing')) {
-    Route::middleware(['resolve.tenant'])->group($registerTenantApiRoutes);
-    $registerPlatformApiRoutes();
+    $sessionMiddleware = [
+        \Illuminate\Cookie\Middleware\EncryptCookies::class,
+        \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
+        \Illuminate\Session\Middleware\StartSession::class,
+    ];
+    Route::middleware(array_merge($sessionMiddleware, ['resolve.tenant']))->group($registerTenantApiRoutes);
+    Route::middleware($sessionMiddleware)->group($registerPlatformApiRoutes);
 } else {
     Route::domain("{subdomain}.{$baseDomain}")->middleware(['resolve.tenant'])->group($registerTenantApiRoutes);
     Route::domain("platform.{$baseDomain}")->group($registerPlatformApiRoutes);
