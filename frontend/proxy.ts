@@ -11,6 +11,8 @@ export default function proxy(request: NextRequest) {
         pathname.startsWith('/static') ||
         pathname.startsWith('/favicon.ico') ||
         pathname.startsWith('/api') ||
+        pathname.startsWith('/sanctum') ||
+        pathname.startsWith('/storage') ||
         pathname.startsWith('/sso') ||
         pathname.startsWith('/videos')
     ) {
