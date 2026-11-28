@@ -118,13 +118,23 @@ class AIAssistantController extends Controller
                 }
             }
 
-            $ftsQuery = Document::whereNotNull('content_text');
-            if ($companyId) {
-                $ftsQuery->where('company_id', $companyId);
+            try {
+                $ftsQuery = Document::whereNotNull('content_text');
+                if ($companyId) {
+                    $ftsQuery->where('company_id', $companyId);
+                }
+                $documents = $ftsQuery->whereRaw('MATCH(content_text) AGAINST(? IN NATURAL LANGUAGE MODE)', [$cleanQuery])
+                    ->limit($maxChunks)
+                    ->get();
+            } catch (\Throwable) {
+                $likeQuery = Document::whereNotNull('content_text');
+                if ($companyId) {
+                    $likeQuery->where('company_id', $companyId);
+                }
+                $documents = $likeQuery->where('content_text', 'like', "%{$cleanQuery}%")
+                    ->limit($maxChunks)
+                    ->get();
             }
-            $documents = $ftsQuery->whereRaw('MATCH(content_text) AGAINST(? IN NATURAL LANGUAGE MODE)', [$cleanQuery])
-                ->limit($maxChunks)
-                ->get();
 
             // Soft Fallback: If FTS Natural Language returns nothing, match by title
             if ($documents->isEmpty()) {
