@@ -66,7 +66,11 @@ export function usePlatformAuth() {
             queryClient.setQueryData(["platform_auth", "me"], res.data.data);
             queryClient.invalidateQueries({ queryKey: ["platform_auth", "me"] });
 
-            router.push("/dashboard");
+            const isSingleDomain =
+                typeof window !== "undefined" &&
+                (process.env.NEXT_PUBLIC_USE_PROXY === "true" ||
+                    window.location.hostname.endsWith(".vercel.app"));
+            router.push(isSingleDomain ? "/platform/dashboard" : "/dashboard");
         },
     });
 
@@ -75,7 +79,11 @@ export function usePlatformAuth() {
         onSuccess: () => {
             // Clear all query cache to prevent stale data leaks
             queryClient.clear();
-            router.push("/login");
+            const isSingleDomain =
+                typeof window !== "undefined" &&
+                (process.env.NEXT_PUBLIC_USE_PROXY === "true" ||
+                    window.location.hostname.endsWith(".vercel.app"));
+            router.push(isSingleDomain ? "/platform/login" : "/login");
         },
     });
 
