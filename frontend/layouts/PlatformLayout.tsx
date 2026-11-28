@@ -26,12 +26,12 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
-    { label: "Dashboard", href: "/dashboard", icon: <DashboardIcon /> },
-    { label: "Companies", href: "/companies", icon: <BusinessIcon /> },
-    { label: "Pricing Plans", href: "/plans", icon: <CreditCardIcon /> },
-    { label: "Platform Users", href: "/users", icon: <PeopleIcon /> },
-    { label: "Platform Audit Logs", href: "/activity-logs", icon: <HistoryIcon /> },
-    { label: "Platform Settings", href: "/settings", icon: <SettingsIcon /> },
+    { label: "Dashboard", href: "/platform/dashboard", icon: <DashboardIcon /> },
+    { label: "Companies", href: "/platform/companies", icon: <BusinessIcon /> },
+    { label: "Pricing Plans", href: "/platform/plans", icon: <CreditCardIcon /> },
+    { label: "Platform Users", href: "/platform/users", icon: <PeopleIcon /> },
+    { label: "Platform Audit Logs", href: "/platform/activity-logs", icon: <HistoryIcon /> },
+    { label: "Platform Settings", href: "/platform/settings", icon: <SettingsIcon /> },
 ];
 
 function PlatformLayoutContent({ children }: { children: ReactNode }) {
@@ -48,22 +48,15 @@ function PlatformLayoutContent({ children }: { children: ReactNode }) {
         setAnchorEl(null);
     };
 
-    const isSingleDomain =
-        typeof window !== "undefined" &&
-        (process.env.NEXT_PUBLIC_USE_PROXY === "true" ||
-            window.location.hostname.endsWith(".vercel.app"));
-    const prefix = isSingleDomain ? "/platform" : "";
-
     const drawerContent = (
         <List sx={{ mt: 2 }}>
             {navItems.map((item) => {
-                const targetHref = `${prefix}${item.href}`;
-                const isActive = pathname === targetHref || (item.href !== "/dashboard" && pathname.startsWith(targetHref));
+                const isActive = pathname === item.href || (item.href !== "/platform/dashboard" && pathname.startsWith(item.href));
                 return (
                     <ListItemButton
                         key={item.label}
                         component={NextLink}
-                        href={targetHref}
+                        href={item.href}
                         selected={isActive}
                         sx={{
                             mx: 1.5,

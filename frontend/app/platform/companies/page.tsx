@@ -191,7 +191,7 @@ function CompaniesContent() {
                                     <TableCell>{company.created_at ? new Date(company.created_at).toLocaleDateString() : "N/A"}</TableCell>
                                     <TableCell align="right">
                                         <Stack sx={{ gap: 1, flexDirection: "row", alignItems: "center", justifyContent: "flex-end" }}>
-                                            <Button size="small" onClick={() => router.push(`/companies/${company.id}`)}>
+                                            <Button size="small" onClick={() => router.push(`/platform/companies/${company.id}`)}>
                                                 Overview
                                             </Button>
                                             <Button size="small" color="error" onClick={() => handleDeleteClick(company.id, company.name)}>
